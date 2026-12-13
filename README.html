@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solar Microgrid &amp; Battery Dispatch Simulator — README</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --border: #334155;
+      --code-bg: #090d16;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.75rem;
+      margin-bottom: 2.25rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 0.2rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: 2.1rem;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    h2 {
+      margin-top: 2.5rem;
+      margin-bottom: 0.9rem;
+      font-size: 1.45rem;
+      color: #f8fafc;
+      border-left: 4px solid var(--accent);
+      padding-left: 0.75rem;
+    }
+
+    h3 {
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+
+    p {
+      margin: 0.6rem 0 1rem;
+    }
+
+    ul, ol {
+      margin: 0.5rem 0 1.25rem;
+      padding-left: 1.4rem;
+    }
+
+    li {
+      margin-bottom: 0.4rem;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--code-bg);
+      color: #7dd3fc;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      overflow-x: auto;
+      margin: 0.75rem 0 1.4rem;
+    }
+
+    pre code {
+      background: transparent;
+      color: #e2e8f0;
+      padding: 0;
+      font-size: 0.9rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0 1.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem 1.2rem;
+    }
+
+    .card h4 {
+      margin: 0 0 0.4rem;
+      color: #f8fafc;
+      font-size: 1rem;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.5rem;
+      background: var(--surface);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .callout {
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 8px;
+      padding: 0.95rem 1.15rem;
+      margin: 1.25rem 0;
+    }
+
+    .callout.warn {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Python 3 · Zero External Dependencies</div>
+      <h1>Solar Microgrid &amp; Battery Dispatch Simulator</h1>
+      <p class="subtitle">
+        A discrete-time simulation, dispatch benchmarking, sizing, and multi-site portfolio engine for solar PV and battery storage microgrids.
+      </p>
+    </header>
+
+    <section id="overview">
+      <h2>1. Overview</h2>
+      <p>
+        <code>solar_microgrid_sim.py</code> models how a microgrid with photovoltaic (PV) arrays, a lithium-ion battery energy storage system (BESS), multiple prioritized load zones, and time-of-use (TOU) utility tariffs operates over discrete time steps (default: 15 minutes).
+      </p>
+      <div class="grid">
+        <div class="card">
+          <h4>Weather &amp; Solar PV</h4>
+          <p>Markov weather transitions, diurnal irradiance curves, NOCT cell temperature estimation, thermal derating, soiling losses, and inverter efficiency.</p>
+        </div>
+        <div class="card">
+          <h4>Battery Storage &amp; Aging</h4>
+          <p>State of Charge (SoC) bounds, CC-CV charging taper, low-SoC discharge derating, self-discharge, thermal rise, equivalent cycles, and State of Health (SoH) fade.</p>
+        </div>
+        <div class="card">
+          <h4>Dispatch &amp; Resilience</h4>
+          <p>Four pluggable dispatch controllers, scheduled faults (grid outages, load surges, inverter derating), automatic load shedding in island mode, and alert logging.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h2>2. Core Architecture &amp; Modules</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Component / Class</th>
+            <th>Responsibility</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>WeatherModel</code></td>
+            <td>Simulates weather transitions (<code>CLEAR</code>, <code>PARTLY_CLOUDY</code>, <code>OVERCAST</code>, <code>RAINY</code>, <code>DUST_HAZE</code>), solar irradiance (W/m²), and ambient temperature (°C).</td>
+          </tr>
+          <tr>
+            <td><code>PhotovoltaicArray</code></td>
+            <td>Computes gross and net AC/usable PV output using irradiance ratios, temperature coefficients, soiling factors, and inverter efficiency.</td>
+          </tr>
+          <tr>
+            <td><code>BatteryStorageSystem</code></td>
+            <td>Tracks SoC, usable capacity, power limits, roundtrip efficiency, equivalent full cycles, SoH degradation, and battery cell temperature.</td>
+          </tr>
+          <tr>
+            <td><code>LoadModel</code></td>
+            <td>Generates zone-level demand across <code>CRITICAL_INFRA</code>, <code>COMMERCIAL</code>, <code>RESIDENTIAL</code>, and <code>EV_CHARGING</code> with day-of-week and AR noise effects.</td>
+          </tr>
+          <tr>
+            <td><code>DispatchController</code></td>
+            <td>Abstract base implemented by <code>SelfConsumptionController</code>, <code>TouArbitrageController</code>, <code>PeakShavingController</code>, and <code>BalancedHybridController</code>.</td>
+          </tr>
+          <tr>
+            <td><code>MicrogridSimulationEngine</code></td>
+            <td>Advances each time-step, enforces power balance and islanding constraints, computes TOU costs/revenues, records telemetry and alerts, and builds summaries.</td>
+          </tr>
+          <tr>
+            <td><code>MicrogridAnalytics</code> &amp; Diagnostics</td>
+            <td>Produces hourly averages, daily rollups, CSV/JSON exports, Monte Carlo ensembles, PV/BESS sizing evaluations, and diagnostic recommendations.</td>
+          </tr>
+          <tr>
+            <td><code>MicrogridPortfolioRunner</code></td>
+            <td>Coordinates multi-site runs across a fleet of microgrids (e.g., campus, depot, clinic) and aggregates total energy, cost, and savings metrics.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="usage">
+      <h2>3. Running the Simulator</h2>
+      <p>Save the code as <code>solar_microgrid_sim.py</code> and run it with Python 3.9+:</p>
+      <pre><code># Run a 3-day non-interactive simulation with summary and 24-hour profile
+python solar_microgrid_sim.py --non-interactive --days 3
+
+# Compare all four dispatch strategies side-by-side
+python solar_microgrid_sim.py --benchmark --days 3
+
+# Run built-in invariant self-checks
+python solar_microgrid_sim.py --check
+
+# Launch the interactive CLI menu (when run in a TTY)
+python solar_microgrid_sim.py</code></pre>
+
+      <h3>Interactive Menu Options</h3>
+      <ol>
+        <li><strong>Run single simulation</strong> — Executes the configured scenario and prints KPIs plus runtime in milliseconds.</li>
+        <li><strong>Benchmark all dispatch strategies</strong> — Compares net cost, savings vs. no-storage baseline, peak import, solar fraction, and cycles.</li>
+        <li><strong>View 24h average profile &amp; SoC sparkline</strong> — Displays hourly averages and ASCII sparklines for battery SoC and net solar output.</li>
+        <li><strong>View recent alerts &amp; daily rollup</strong> — Lists per-day energy/cost totals and recent operational alerts (<code>INFO</code>, <code>WARNING</code>, <code>CRITICAL</code>).</li>
+        <li><strong>Configure parameters</strong> — Adjust simulation days, random seed, fault injection, and active dispatch mode.</li>
+        <li><strong>Export last simulation to CSV &amp; JSON</strong> — Writes step-by-step telemetry and summary KPIs into <code>sim_output/</code>.</li>
+      </ol>
+    </section>
+
+    <section id="programmatic">
+      <h2>4. Programmatic Usage</h2>
+      <p>You can import classes directly into another script or notebook to customize topologies, tariffs, or batch experiments:</p>
+      <pre><code>from pathlib import Path
+from solar_microgrid_sim import (
+    BalancedHybridController,
+    MicrogridTopologyBuilder,
+    TariffSchedule,
+    export_telemetry_csv,
+)
+
+engine = (
+    MicrogridTopologyBuilder("CUSTOM-01")
+    .with_tariff(TariffSchedule(peak_import_rate=0.42))
+    .with_controller(BalancedHybridController(peak_cap_kw=22.0))
+    .with_seed(123)
+    .build()
+)
+
+summary = engine.run(days=5.0)
+print("Net cost ($):", summary.net_energy_cost_usd)
+print("Savings ($):", summary.savings_vs_baseline_usd)
+export_telemetry_csv(engine.telemetry, Path("sim_output/custom_01.csv"))</code></pre>
+
+      <div class="callout">
+        <strong>Tip:</strong> Use <code>MonteCarloAnalyzer</code> to evaluate cost and load-shedding percentiles (P10/P90) across multiple random seeds, and <code>SizingStudyRunner</code> to rank PV + battery combinations by net cost and simple payback.
+      </div>
+
+      <div class="callout warn">
+        <strong>Note on Model Scope:</strong> This engine uses simplified physical and economic approximations (such as single-bus power balance, linear/piecewise efficiency and fade curves, and estimated monthly demand charges) suited for rapid prototyping, teaching, and scenario comparison rather than utility interconnection engineering.
+      </div>
+    </section>
+
+    <footer>
+      Generated documentation for <code>solar_microgrid_sim.py</code>.
+    </footer>
+  </div>
+</body>
+</html>
