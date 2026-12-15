@@ -22,6 +22,10 @@
       box-sizing: border-box;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
@@ -30,16 +34,60 @@
       line-height: 1.65;
     }
 
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(11, 18, 32, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0.65rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+    }
+
+    .topbar a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .topbar a:hover {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
     .container {
       max-width: 1020px;
       margin: 0 auto;
-      padding: 2.5rem 1.5rem 4rem;
+      padding: 2.25rem 1.5rem 4rem;
     }
 
     header {
       border-bottom: 1px solid var(--border);
       padding-bottom: 1.75rem;
       margin-bottom: 2.25rem;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
     }
 
     .badge {
@@ -52,7 +100,12 @@
       font-size: 0.8rem;
       font-weight: 600;
       letter-spacing: 0.03em;
-      margin-bottom: 0.75rem;
+    }
+
+    .badge.green {
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--accent-2);
+      border-color: rgba(34, 197, 94, 0.35);
     }
 
     h1 {
@@ -161,6 +214,7 @@
       padding: 0.7rem 0.9rem;
       border-bottom: 1px solid var(--border);
       font-size: 0.92rem;
+      vertical-align: top;
     }
 
     th {
@@ -196,12 +250,29 @@
   </style>
 </head>
 <body>
+  <nav class="topbar" aria-label="Section navigation">
+    <div class="topbar-inner">
+      <strong>generative-program</strong>
+      <div class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#controllers">Controllers</a>
+        <a href="#usage">CLI Usage</a>
+        <a href="#programmatic">Python API</a>
+        <a href="#companion">C11 Toolkit</a>
+      </div>
+    </div>
+  </nav>
+
   <div class="container">
     <header>
-      <div class="badge">Python 3 · Zero External Dependencies</div>
+      <div class="badge-row">
+        <span class="badge">Python 3.9+ · Standard Library Only</span>
+        <span class="badge green">Self-Contained Single-File Engine</span>
+      </div>
       <h1>Solar Microgrid &amp; Battery Dispatch Simulator</h1>
       <p class="subtitle">
-        A discrete-time simulation, dispatch benchmarking, sizing, and multi-site portfolio engine for solar PV and battery storage microgrids.
+        A discrete-time simulation, dispatch benchmarking, PV/BESS sizing, and multi-site portfolio engine for solar photovoltaic and battery storage microgrids.
       </p>
     </header>
 
@@ -272,9 +343,44 @@
       </table>
     </section>
 
+    <section id="controllers">
+      <h2>3. Dispatch Strategies</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Controller</th>
+            <th>Operating Goal</th>
+            <th>Typical Behavior</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>SelfConsumptionController</code></td>
+            <td>Maximize local solar utilization</td>
+            <td>Charges BESS from surplus PV and discharges to offset net load before importing from the grid.</td>
+          </tr>
+          <tr>
+            <td><code>TouArbitrageController</code></td>
+            <td>Minimize time-of-use energy spend</td>
+            <td>Charges during off-peak tariff windows and discharges aggressively during peak tariff hours.</td>
+          </tr>
+          <tr>
+            <td><code>PeakShavingController</code></td>
+            <td>Cap maximum grid import kW</td>
+            <td>Discharges whenever net site demand approaches or exceeds the configured <code>peak_cap_kw</code> threshold.</td>
+          </tr>
+          <tr>
+            <td><code>BalancedHybridController</code></td>
+            <td>Joint TOU + demand-charge control</td>
+            <td>Blends solar self-consumption, peak-window arbitrage, and demand-cap protection while preserving backup SoC reserve.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
     <section id="usage">
-      <h2>3. Running the Simulator</h2>
-      <p>Save the code as <code>solar_microgrid_sim.py</code> and run it with Python 3.9+:</p>
+      <h2>4. Running the Simulator</h2>
+      <p>Run <code>solar_microgrid_sim.py</code> directly with Python 3.9 or newer (no <code>pip install</code> required):</p>
       <pre><code># Run a 3-day non-interactive simulation with summary and 24-hour profile
 python solar_microgrid_sim.py --non-interactive --days 3
 
@@ -299,8 +405,8 @@ python solar_microgrid_sim.py</code></pre>
     </section>
 
     <section id="programmatic">
-      <h2>4. Programmatic Usage</h2>
-      <p>You can import classes directly into another script or notebook to customize topologies, tariffs, or batch experiments:</p>
+      <h2>5. Programmatic Usage</h2>
+      <p>Import classes directly into another script or notebook to customize topologies, tariffs, or batch experiments:</p>
       <pre><code>from pathlib import Path
 from solar_microgrid_sim import (
     BalancedHybridController,
@@ -331,8 +437,18 @@ export_telemetry_csv(engine.telemetry, Path("sim_output/custom_01.csv"))</code><
       </div>
     </section>
 
+    <section id="companion">
+      <h2>6. Companion Polyglot Program: C11 Utility Toolkit</h2>
+      <p>
+        Alongside <code>solar_microgrid_sim.py</code>, the repository includes <code>c_toolkit_3001.c</code>—a standalone C11 systems utility library and self-test harness covering bit manipulation, Q16.16 fixed-point arithmetic, arena allocation, ring buffers, open-addressed hash maps, sorting/searching, and CRC-32 / Fletcher-16 checksums.
+      </p>
+      <pre><code># Compile and execute the C11 self-test suite
+gcc -std=c11 -Wall -Wextra -Werror c_toolkit_3001.c -o c_toolkit_3001
+./c_toolkit_3001</code></pre>
+    </section>
+
     <footer>
-      Generated documentation for <code>solar_microgrid_sim.py</code>.
+      Documentation for <code>marrhman/generative-program</code> · Updated December 2026.
     </footer>
   </div>
 </body>
