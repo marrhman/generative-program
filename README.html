@@ -259,7 +259,7 @@
         <a href="#controllers">Controllers</a>
         <a href="#usage">CLI Usage</a>
         <a href="#programmatic">Python API</a>
-        <a href="#companion">C11 Toolkit</a>
+        <a href="#c-toolkit">C11 Toolkit (<code>c_toolkit_3001.c</code>)</a>
       </div>
     </div>
   </nav>
@@ -268,11 +268,11 @@
     <header>
       <div class="badge-row">
         <span class="badge">Python 3.9+ · Standard Library Only</span>
-        <span class="badge green">Self-Contained Single-File Engine</span>
+        <span class="badge green">C11 Self-Contained Utility Suite</span>
       </div>
       <h1>Solar Microgrid &amp; Battery Dispatch Simulator</h1>
       <p class="subtitle">
-        A discrete-time simulation, dispatch benchmarking, PV/BESS sizing, and multi-site portfolio engine for solar photovoltaic and battery storage microgrids.
+        A discrete-time simulation, dispatch benchmarking, PV/BESS sizing, and multi-site portfolio engine for solar photovoltaic and battery storage microgrids, paired with a standalone C11 utility library.
       </p>
     </header>
 
@@ -437,14 +437,68 @@ export_telemetry_csv(engine.telemetry, Path("sim_output/custom_01.csv"))</code><
       </div>
     </section>
 
-    <section id="companion">
-      <h2>6. Companion Polyglot Program: C11 Utility Toolkit</h2>
+    <section id="c-toolkit">
+      <h2>6. C Program Description: <code>c_toolkit_3001.c</code></h2>
       <p>
-        Alongside <code>solar_microgrid_sim.py</code>, the repository includes <code>c_toolkit_3001.c</code>—a standalone C11 systems utility library and self-test harness covering bit manipulation, Q16.16 fixed-point arithmetic, arena allocation, ring buffers, open-addressed hash maps, sorting/searching, and CRC-32 / Fletcher-16 checksums.
+        <code>c_toolkit_3001.c</code> is a self-contained C11 utility library and unit-check suite (version <code>1.0.0</code>, structured as a 3,001-line file) that implements low-level bit operations, fixed-point math, static memory/data structures, sorting/search routines, checksums, string trimming, and batch pipeline helpers.
       </p>
-      <pre><code># Compile and execute the C11 self-test suite
-gcc -std=c11 -Wall -Wextra -Werror c_toolkit_3001.c -o c_toolkit_3001
-./c_toolkit_3001</code></pre>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Module / Group</th>
+            <th>Key Types, Macros &amp; Functions</th>
+            <th>What It Implements</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Macros &amp; Utility Helpers</strong></td>
+            <td><code>MIN_VAL</code>, <code>MAX_VAL</code>, <code>CLAMP_VAL</code>, <code>ARRAY_LEN</code>, <code>str_trim_whitespace</code></td>
+            <td>Value bounding, static array length macro, and in-place leading/trailing whitespace trimming.</td>
+          </tr>
+          <tr>
+            <td><strong>32-bit / 16-bit Bit Manipulation</strong></td>
+            <td><code>bit_rotl32</code>, <code>bit_rotr32</code>, <code>bit_popcount32</code>, <code>bit_is_pow2_u32</code>, <code>bit_next_pow2_u32</code>, <code>bit_reverse32</code>, <code>bit_bswap16</code>, <code>bit_bswap32</code>, <code>bit_extract</code>, <code>bit_deposit</code>, <code>bit_ctz32</code>, <code>bit_clz32</code></td>
+            <td>Bit rotations, population count, power-of-two checks/rounding, bit reversal, endian byte swaps, bit-field extraction/insertion, and trailing/leading zero counts.</td>
+          </tr>
+          <tr>
+            <td><strong>Q16.16 Fixed-Point Arithmetic</strong></td>
+            <td><code>fixed32_t</code>, <code>fixed64_t</code>, <code>FIXED_SHIFT</code> (16), <code>fx_from_int</code>, <code>fx_to_int_floor</code>, <code>fx_to_int_round</code>, <code>fx_add</code>, <code>fx_sub</code>, <code>fx_mul</code>, <code>fx_div</code>, <code>fx_abs</code>, <code>fx_lerp</code></td>
+            <td>Signed 32-bit fixed-point arithmetic using 64-bit intermediate products/numerators for floor/round conversions, scaling, division, absolute value, and linear interpolation.</td>
+          </tr>
+          <tr>
+            <td><strong>Arena Allocator</strong></td>
+            <td><code>ArenaAllocator</code> (65,536-byte buffer), <code>arena_init</code>, <code>arena_reset</code>, <code>arena_alloc</code></td>
+            <td>Bump-style aligned memory allocation from a fixed byte array, tracking current offset, peak usage, and allocation count with reset support.</td>
+          </tr>
+          <tr>
+            <td><strong>Ring Buffer</strong></td>
+            <td><code>IntRingBuffer</code> (256-element capacity), <code>ring_init</code>, <code>ring_is_empty</code>, <code>ring_is_full</code>, <code>ring_push</code>, <code>ring_pop</code>, <code>ring_peek</code></td>
+            <td>Fixed-capacity circular FIFO queue for <code>int32_t</code> values using head/tail indices and element count.</td>
+          </tr>
+          <tr>
+            <td><strong>Open-Addressed Hash Map</strong></td>
+            <td><code>HashMap</code> (128 slots), <code>HashSlot</code>, <code>SlotState</code>, <code>hash_fnv1a_32</code>, <code>hashmap_init</code>, <code>hashmap_put</code>, <code>hashmap_get</code>, <code>hashmap_remove</code></td>
+            <td>FNV-1a 32-bit string hashing with linear probing, 32-char keys, tombstone deletion, and a 3/4 load factor guard.</td>
+          </tr>
+          <tr>
+            <td><strong>Sorting, Search &amp; Checksums</strong></td>
+            <td><code>insertion_sort_i32</code>, <code>selection_sort_i32</code>, <code>is_sorted_i32</code>, <code>binary_search_i32</code>, <code>crc32_ieee</code>, <code>checksum_fletcher16</code></td>
+            <td>In-place <code>int32_t</code> sorting and binary search alongside IEEE CRC-32 and Fletcher-16 integrity checksums.</td>
+          </tr>
+          <tr>
+            <td><strong>Batch Pipeline &amp; Padding Blocks</strong></td>
+            <td><code>eval_step_case</code>, <code>run_batch_pipeline</code>, <code>blk01_f00</code>–<code>blk05_f49</code></td>
+            <td>12-case step evaluator, modular accumulator loop (<code>run_batch_pipeline</code>), and five 50-function padding blocks (<code>BLOCK_01</code> through <code>BLOCK_05</code>) used to reach the 3,001-line layout.</td>
+          </tr>
+          <tr>
+            <td><strong>Self-Test Harness</strong></td>
+            <td><code>TestSummary</code>, <code>record_check</code>, <code>run_bit_checks</code>, <code>run_fixed_checks</code>, <code>run_container_checks</code>, <code>run_sort_and_crc_checks</code></td>
+            <td>Assertion helpers that tally passed/failed checks and report failures to <code>stderr</code>.</td>
+          </tr>
+        </tbody>
+      </table>
     </section>
 
     <footer>
